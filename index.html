@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <title>Slide Mood & Vocab Maker (HTML/CSS/JS only)</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- SheetJS để đọc .xlsx trên trình duyệt -->
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+
+  <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+  <header>
+
+    <h1>Slide Mood & Vocab Maker — chỉ HTML/CSS/JS</h1>
+
+    <div class="hint">Xuất ảnh 9:16 cho TikTok • Tự xuống dòng • Tải về PNG chất lượng cao</div>
+
+  </header>
+
+  <div class="container">
+
+    <div class="tabs">
+
+ <button class="tab-btn active" data-tab="tab1">1) 3 Ảnh theo 1/3 ảnh nền</button>
+
+ <button class="tab-btn" data-tab="tab2">2) Excel 2 cột → 1 Ảnh</button>
+
+ <span class="badge">Canvas 1080×1920</span>
+
+    </div>
+
+    <!-- TAB 1 -->
+
+    <section id="tab1" class="tab card">
+
+ <div class="grid g2">
+
+   <div>
+
+     <div class="card">
+
+  <label>Ảnh nền (khuyên dùng ảnh dọc, lớn ≥ 1080×1920)</label>
+
+  <input type="file" id="bg1" accept="image/*">
+
+  <div class="hint small">Mỗi ảnh đầu ra sẽ “crop” 1/3 (trái/giữa/phải) của ảnh nền và phóng to vừa khung 1080×1920.</div>
+
+     </div>
+
+     <div class="card">
+
+  <label>Đoạn tiếng Anh</label>
+
+  <textarea id="englishText" placeholder="Nhập đoạn tiếng Anh..."></textarea>
+
+  <div class="row">
+
+    <span class="pill">Tự chỉnh font-size</span>
+
+    <span class="pill">Có lớp mờ giúp dễ đọc</span>
+
+  </div>
+
+     </div>
+
+     <div class="card">
+
+  <label>Nghĩa tiếng Việt của đoạn</label>
+
+  <textarea id="vietnameseMeaning" placeholder="Nhập nghĩa tiếng Việt..."></textarea>
+
+     </div>
+
+     <div class="card">
+
+  <label>Danh sách từ vựng (4–10 mục). Mỗi dòng: <b>từ vựng — nghĩa</b></label>
+
+  <textarea id="vocabList" placeholder="Ví dụ:
+
+cozy — ấm cúng
+
+lantern — đèn lồng
+
+melancholy — u hoài
+
+dawn — bình minh"></textarea>
+
+  <div class="row">
+
+    <span class="pill">Tự chia 1–2 cột</span>
+
+    <span class="pill">Tối đa 10 mục</span>
+
+  </div>
+
+     </div>
+
+     <div class="row" style="margin-top:8px">
+
+  <button class="btn" id="renderTriptych">Tạo 3 ảnh</button>
+
+  <button class="btn secondary" id="clearTriptych">Xoá đầu vào</button>
+
+     </div>
+
+   </div>
+
+   <div>
+
+     <div class="card preview-wrap">
+
+  <div class="canvas-wrap">
+
+    <label>Kết quả 1/3 Trái (English)</label>
+
+    <canvas id="cvLeft" width="1080" height="1920"></canvas>
+
+    <div class="downloads"><a id="dlLeft" class="dl" download="slide-left.png">⬇ Tải ảnh Trái</a></div>
+
+  </div>
+
+  <div class="canvas-wrap">
+
+    <label>Kết quả 1/3 Giữa (Vocab)</label>
+
+    <canvas id="cvMid" width="1080" height="1920"></canvas>
+
+    <div class="downloads"><a id="dlMid" class="dl" download="slide-middle.png">⬇ Tải ảnh Giữa</a></div>
+
+  </div>
+
+  <div class="canvas-wrap">
+
+    <label>Kết quả 1/3 Phải (VN Meaning)</label>
+
+    <canvas id="cvRight" width="1080" height="1920"></canvas>
+
+    <div class="downloads"><a id="dlRight" class="dl" download="slide-right.png">⬇ Tải ảnh Phải</a></div>
+
+  </div>
+
+     </div>
+
+   </div>
+
+ </div>
+
+    </section>
+
+    <!-- TAB 2 -->
+
+    <section id="tab2" class="tab card" style="display:none">
+
+ <div class="grid g2">
+
+   <div>
+
+     <div class="card">
+
+  <label>File Excel (.xlsx) với 2 cột: <b>Nghĩa</b>, <b>Từ vựng</b> (không có header cũng được)</label>
+
+  <input type="file" id="excel" accept=".xlsx,.xls" />
+
+  <div class="hint small">Ví dụ hàng: <i>ấm cúng</i> | <i>cozy</i></div>
+
+     </div>
+
+     <div class="card">
+
+  <label>Ảnh nền</label>
+
+  <input type="file" id="bg2" accept="image/*">
+
+     </div>
+
+     <div class="row" style="margin-top:8px">
+
+  <button class="btn" id="renderExcel">Tạo ảnh từ Excel</button>
+
+  <button class="btn secondary" id="clearExcel">Xoá đầu vào</button>
+
+     </div>
+
+   </div>
+
+   <div>
+
+     <div class="card">
+
+  <div class="canvas-wrap">
+
+    <label>Kết quả (Vocab Board)</label>
+
+    <canvas id="cvExcel" width="1080" height="1920"></canvas>
+
+    <div class="downloads"><a id="dlExcel" class="dl" download="vocab-board.png">⬇ Tải ảnh</a></div>
+
+  </div>
+
+     </div>
+
+   </div>
+
+ </div>
+
+    </section>
+
+    <div class="hint">Tip: Nếu chữ vẫn khó đọc, hãy chọn ảnh nền ít chi tiết hoặc tối hơn. App đã có lớp mờ + shadow nhưng nền quá “gắt” vẫn khó.</div>
+
+  </div>
+
+  <script>
+
+    // ---------- Helpers ----------
+
+    const W = 1080, H = 1920;
+
+    function loadImageFromFile(file){
+
+ return new Promise((resolve, reject)=>{
+
+   const img = new Image();
+
+   img.onload = ()=>resolve(img);
+
+   img.onerror = reject;
+
+   img.src = URL.createObjectURL(file);
+
+ });
+
+    }
+
+    function drawImageCover(ctx, img, dstW, dstH, srcX=0, srcY=0, srcW=img.width, srcH=img.height){
+
+ // Draw part of image (src rect) to fill the canvas (cover)
+
+ const srcRatio = srcW / srcH;
+
+ const dstRatio = dstW / dstH;
+
+ let drawW, drawH, dx, dy;
+
+ if(srcRatio > dstRatio){
+
+   // source wider -> match height
+
+   drawH = dstH; drawW = dstH * srcRatio;
+
+   dx = (dstW - drawW)/2; dy = 0;
+
+ }else{
+
+   // source taller -> match width
+
+   drawW = dstW; drawH = dstW / srcRatio;
+
+   dx = 0; dy = (dstH - drawH)/2;
+
+ }
+
+ // Create temp canvas to crop src rect cleanly
+
+ const tmp = document.createElement('canvas');
+
+ tmp.width = srcW; tmp.height = srcH;
+
+ const tctx = tmp.getContext('2d');
+
+ tctx.drawImage(img, -srcX, -srcY);
+
+ ctx.drawImage(tmp, 0, 0, srcW, srcH, dx, dy, drawW, drawH);
+
+    }
+
+    function roundedRect(ctx, x, y, w, h, r){
+
+ const rr = Math.min(r, w/2, h/2);
+
+ ctx.beginPath();
+
+ ctx.moveTo(x+rr, y);
+
+ ctx.arcTo(x+w, y, x+w, y+h, rr);
+
+ ctx.arcTo(x+w, y+h, x, y+h, rr);
+
+ ctx.arcTo(x, y+h, x, y, rr);
+
+ ctx.arcTo(x, y, x+w, y, rr);
+
+ ctx.closePath();
+
+    }
+function applyReadableOverlay(ctx, x, y, w, h, blur=0){
+
+ // dark translucent box to improve readability
+
+ ctx.save();
+
+ if(blur>0){
+
+   ctx.filter = `blur(${blur}px)`;
+
+   ctx.globalAlpha = 0.6;
+
+   ctx.fillStyle = '#000';
+
+   ctx.fillRect(x-10, y-10, w+20, h+20);
+
+   ctx.filter = 'none';
+
+   ctx.globalAlpha = 1;
+
+ }
+
+ ctx.globalAlpha = 0.45;
+
+ roundedRect(ctx, x, y, w, h, 28);
+
+ ctx.fillStyle = '#0b0f18';
+
+ ctx.fill();
+
+ ctx.restore();
+
+    }
+
+    function wrapText(ctx, text, maxWidth, lineHeight){
+
+ const words = text.split(/\s+/);
+
+ const lines = [];
+
+ let line = '';
+
+ for(let i=0;i<words.length;i++){
+
+   const test = line ? (line + ' ' + words[i]) : words[i];
+
+   const m = ctx.measureText(test).width;
+
+   if(m <= maxWidth) line = test;
+
+   else{
+
+     if(line) lines.push(line);
+
+     line = words[i];
+
+   }
+
+ }
+
+ if(line) lines.push(line);
+
+ // Split by manual newlines as well
+
+ return lines.flatMap(l => (''+l).split(/\n/));
+
+    }
+
+    function autoFontBlock(ctx, text, family, weight, min, max, boxW, boxH, lineGapScale=1.22){
+
+ // Find largest font size that fits into box
+
+ let lo = min, hi = max, best = min;
+
+ while(lo <= hi){
+
+   const mid = Math.floor((lo+hi)/2);
+
+   ctx.font = `${weight} ${mid}px ${family}`;
+
+   const lines = wrapText(ctx, text, boxW, Math.round(mid*lineGapScale));
+
+   const totalH = lines.length * Math.round(mid*lineGapScale);
+
+   const maxLineW = Math.max(1, ...lines.map(l => ctx.measureText(l).width));
+
+   if(totalH <= boxH && maxLineW <= boxW){
+
+     best = mid; lo = mid+1;
+
+   }else hi = mid-1;
+
+ }
+
+ ctx.font = `${weight} ${best}px ${family}`;
+
+ const lh = Math.round(best*lineGapScale);
+
+ return {size:best, lineHeight:lh};
+
+    }
+
+    function drawParagraph(ctx, text, x, y, w, h, opts={}){
+
+ const {
+
+   weight='600', family='system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans JP", sans-serif',
+
+   min=24, max=72, align='left', valign='middle', color='#eaf0ff', shadow=true
+
+ } = opts;
+
+ ctx.textAlign = align;
+
+ ctx.textBaseline = 'top';
+
+ const fit = autoFontBlock(ctx, text, family, weight, min, max, w, h);
+
+ const lines = wrapText(ctx, text, w, fit.lineHeight);
+
+ let startY;
+
+ if(valign==='top') startY = y;
+
+ else if(valign==='middle') startY = y + (h - lines.length*fit.lineHeight)/2;
+
+ else startY = y + h - lines.length*fit.lineHeight;
+
+ ctx.fillStyle = color;
+
+ if(shadow){
+
+   ctx.shadowColor = 'rgba(0,0,0,.7)';
+
+   ctx.shadowBlur = 6;
+
+   ctx.shadowOffsetY = 2;
+
+ } else {
+
+   ctx.shadowColor = 'transparent';
+
+ }
+
+ const ax = (align==='center') ? x + w/2 : (align==='right' ? x + w : x);
+
+ lines.forEach((line, i)=>{
+
+   ctx.fillText(line, ax, startY + i*fit.lineHeight);
+
+ });
+
+ ctx.shadowColor = 'transparent';
+
+    }
+
+    function drawVocabList(ctx, pairs, x, y, w, h){
+
+ // pairs: [{word, meaning}]
+
+ // Decide 1 or 2 columns
+
+ const twoCols = pairs.length >= 7; // 7–10 items → 2 cột
+
+ const colGap = 28;
+
+ const colW = twoCols ? (w - colGap)/2 : w;
+
+ const colCount = twoCols ? 2 : 1;
+
+ const rows = Math.ceil(pairs.length / colCount);
+
+ // Estimate per-item height
+
+ const itemH = (h - (rows-1)*16) / rows;
+
+ // titles per item
+
+ const fam = 'system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans JP", sans-serif';
+
+ let idx = 0;
+
+ for(let c=0;c<colCount;c++){
+
+   for(let r=0;r<rows;r++){
+
+     if(idx >= pairs.length) break;
+
+     const bx = x + c*(colW + (twoCols?colGap:0));
+
+     const by = y + r*(itemH + 16);
+
+     // Box overlay
+
+     applyReadableOverlay(ctx, bx, by, colW, itemH, 0);
+
+     const {word, meaning} = pairs[idx];
+
+     // Word big
+
+     drawParagraph(ctx, word, bx+20, by+16, colW-40, itemH*0.45, {weight:'700', max:54, min:26, color:'#f7fbff', align:'left', valign:'top'});
+
+     // Meaning smaller
+
+     drawParagraph(ctx, meaning, bx+20, by+itemH*0.45, colW-40, itemH*0.5, {weight:'500', max:38, min:22, color:'#cfe3ff', align:'left', valign:'top'});
+
+     idx++;
+
+   }
+
+ }
+
+    }
+function setDownloadLink(aEl, canvas, filename){
+
+ aEl.href = canvas.toDataURL('image/png');
+
+ aEl.download = filename;
+
+    }
+
+    function parseVocabTextarea(raw){
+
+ // Each line: word — meaning  (em dash or hyphen variants)
+
+ if(!raw.trim()) return [];
+
+ const lines = raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+
+ const pairs = [];
+
+ for(const line of lines){
+
+   const m = line.split(/\s*[–—-]+\s*/); // split by any dash
+
+   if(m.length >= 2){
+
+     const left = m[0].trim();
+
+     const right = m.slice(1).join(' - ').trim();
+
+     pairs.push({word:left, meaning:right});
+
+   }
+
+ }
+
+ return pairs.slice(0, 10);
+
+    }
+
+    function drawHeaderChip(ctx, text){
+
+ const padX = 22, padY = 10;
+
+ ctx.font = '700 36px system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans JP", sans-serif';
+
+ const w = ctx.measureText(text).width + padX*2;
+
+ const h = 56;
+
+ const x = (W - w)/2, y = 36;
+
+ applyReadableOverlay(ctx, x, y, w, h, 0);
+
+ ctx.fillStyle = '#eaf0ff';
+
+ ctx.textAlign = 'center';
+
+ ctx.textBaseline = 'middle';
+
+ ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+
+ ctx.fillText(text, W/2, y + h/2 + 1);
+
+ ctx.shadowColor = 'transparent';
+
+    }
+
+    // ---------- Tab switching ----------
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+
+    tabBtns.forEach(btn=>{
+
+ btn.addEventListener('click', ()=>{
+
+   tabBtns.forEach(b=>b.classList.remove('active'));
+
+   btn.classList.add('active');
+
+   const t = btn.dataset.tab;
+
+   document.querySelectorAll('.tab').forEach(s=>s.style.display='none');
+
+   document.getElementById(t).style.display = '';
+
+ });
+
+    });
+
+    // ---------- TAB 1 logic ----------
+
+    const bg1 = document.getElementById('bg1');
+
+    const englishText = document.getElementById('englishText');
+
+    const vietnameseMeaning = document.getElementById('vietnameseMeaning');
+
+    const vocabList = document.getElementById('vocabList');
+
+    const cvLeft = document.getElementById('cvLeft');
+
+    const cvMid = document.getElementById('cvMid');
+
+    const cvRight = document.getElementById('cvRight');
+
+    const dlLeft = document.getElementById('dlLeft');
+
+    const dlMid = document.getElementById('dlMid');
+
+    const dlRight = document.getElementById('dlRight');
+
+    document.getElementById('clearTriptych').addEventListener('click', ()=>{
+
+ englishText.value = '';
+
+ vietnameseMeaning.value = '';
+
+ vocabList.value = '';
+
+ bg1.value = '';
+
+ [cvLeft, cvMid, cvRight].forEach(cv=>cv.getContext('2d').clearRect(0,0,W,H));
+
+ [dlLeft, dlMid, dlRight].forEach(a=>{ a.removeAttribute('href'); });
+
+    });
+
+    document.getElementById('renderTriptych').addEventListener('click', async ()=>{
+
+ const f = bg1.files && bg1.files[0];
+
+ if(!f){ alert('Vui lòng chọn ảnh nền.'); return; }
+
+ const img = await loadImageFromFile(f);
+
+ // Prepare slices: left/mid/right from original image width
+
+ const thirdW = Math.floor(img.width / 3);
+
+ const slices = [
+
+   { sx: 0, sy: 0, sw: thirdW, sh: img.height, canvas: cvLeft, mode: 'left' },
+
+   { sx: thirdW, sy: 0, sw: thirdW, sh: img.height, canvas: cvMid, mode: 'mid' },
+
+   { sx: thirdW*2, sy: 0, sw: img.width - thirdW*2, sh: img.height, canvas: cvRight, mode: 'right' },
+
+ ];
+
+ const pairs = parseVocabTextarea(vocabList.value);
+
+ if(pairs.length && (pairs.length < 4 || pairs.length > 10)){
+
+   alert('Danh sách từ vựng nên từ 4 đến 10 mục. Phần vượt quá sẽ bị cắt.');
+
+ }
+
+ for(const s of slices){
+
+   const ctx = s.canvas.getContext('2d');
+
+   ctx.clearRect(0,0,W,H);
+
+   drawImageCover(ctx, img, W, H, s.sx, s.sy, s.sw, s.sh);
+
+   // Gradient vignette for better readability
+
+   const grad = ctx.createLinearGradient(0, 0, 0, H);
+
+   grad.addColorStop(0, 'rgba(0,0,0,0.25)');
+
+   grad.addColorStop(0.5, 'rgba(0,0,0,0)');
+
+   grad.addColorStop(1, 'rgba(0,0,0,0.35)');
+
+   ctx.fillStyle = grad;
+
+   ctx.fillRect(0,0,W,H);
+
+   // Content boxes
+
+   if(s.mode==='left'){
+
+     drawHeaderChip(ctx, 'ENGLISH');
+
+     const pad = 80;
+
+     const bx = 60, by = 220, bw = W-120, bh = H-320;
+
+     applyReadableOverlay(ctx, bx, by, bw, bh, 0);
+
+     drawParagraph(ctx, englishText.value || 'Your English passage goes here...', bx+24, by+24, bw-48, bh-48, {
+
+  weight:'700', max:64, min:26, align:'center', valign:'middle', color:'#f3f7ff'
+
+});
+
+   }else if(s.mode==='mid'){
+
+     drawHeaderChip(ctx, 'VOCABULARY');
+
+     const bx = 60, by = 220, bw = W-120, bh = H-320;
+
+     drawVocabList(ctx, pairs.length?pairs:[
+
+  {word:'cozy', meaning:'ấm cúng'},
+
+  {word:'lantern', meaning:'đèn lồng'},
+
+  {word:'melancholy', meaning:'u hoài'},
+
+  {word:'dawn', meaning:'bình minh'},
+
+     ], bx, by, bw, bh);
+
+   }else{
+
+     drawHeaderChip(ctx, 'VIETNAMESE');
+
+     const bx = 60, by = 220, bw = W-120, bh = H-320;
+
+     applyReadableOverlay(ctx, bx, by, bw, bh, 0);
+
+     drawParagraph(ctx, vietnameseMeaning.value || 'Nghĩa tiếng Việt của đoạn...', bx+24, by+24, bw-48, bh-48, {
+
+  weight:'700', max:64, min:26, align:'center', valign:'top', color:'#f3f7ff'
+
+     });
+
+   }
+
+ }
+
+ // Set download links
+
+ setDownloadLink(dlLeft, cvLeft, 'slide-left.png');
+
+ setDownloadLink(dlMid, cvMid, 'slide-middle.png');
+
+ setDownloadLink(dlRight, cvRight, 'slide-right.png');
+
+    });
+
+    // ---------- TAB 2 logic (Excel -> one image) ----------
+
+    const excelInput = document.getElementById('excel');
+
+    const bg2 = document.getElementById('bg2');
+
+    const cvExcel = document.getElementById('cvExcel');
+
+    const dlExcel = document.getElementById('dlExcel');
+
+    document.getElementById('clearExcel').addEventListener('click', ()=>{
+
+ excelInput.value = ''; bg2.value = '';
+
+ const ctx = cvExcel.getContext('2d'); ctx.clearRect(0,0,W,H);
+
+ dlExcel.removeAttribute('href');
+
+    });
+
+    function readExcel(file){
+
+ return new Promise((resolve,reject)=>{
+
+const reader = new FileReader();
+
+        reader.onload = e=>{
+
+                  const data = new Uint8Array(e.target.result);
+
+                            const wb = XLSX.read(data, {type:'array'});
+
+                                      const first = wb.Sheets[wb.SheetNames[0]];
+
+                                                const rows = XLSX.utils.sheet_to_json(first, {header:1, defval:''});
+
+                                                          resolve(rows);
+
+                                                                  };
+
+                                                                          reader.onerror = reject;
+
+                                                                                  reader.readAsArrayBuffer(file);
+
+                                                                                        });
+
+                                                                                            }
+
+                                                                                                function normalizeExcelRows(rows){
+
+                                                                                                      // Expect 2 columns: Nghĩa | Từ vựng (order flexible)
+
+                                                                                                            // We accept either order; we'll map to {word, meaning}
+
+                                                                                                                  const out = [];
+
+                                                                                                                        for(const r of rows){
+
+                                                                                                                                if(!r || r.length===0) continue;
+
+                                                                                                                                        let a = (r[0]||'').toString().trim();
+
+                                                                                                                                                let b = (r[1]||'').toString().trim();
+
+                                                                                                                                                        if(!a && !b) continue;
+
+                                                                                                                                                                // Heuristic: if second looks English-like (letters, hyphen), treat as word
+
+                                                                                                                                                                        // Otherwise swap to keep word in b
+
+                                                                                                                                                                                const looksEnglish = (s)=>/^[A-Za-z0-9 .,'’\-()\/]+$/.test(s) && /[A-Za-z]/.test(s);
+
+                                                                                                                                                                                        let word, meaning;
+
+                                                                                                                                                                                                if(looksEnglish(b) && !looksEnglish(a)){ meaning=a; word=b; }
+
+                                                                                                                                                                                                        else if(looksEnglish(a) && !looksEnglish(b)){ meaning=b; word=a; }
+
+                                                                                                                                                                                                                else{ // fallback: assume col2 = word
+
+                                                                                                                                                                                                                          meaning = a; word = b;
+
+                                                                                                                                                                                                                                  }
+
+                                                                                                                                                                                                                                          if(word || meaning) out.push({word:word||'', meaning:meaning||''});
+
+                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                      return out;
+
+                                                                                                                                                                                                                                                          }
+
+                                                                                                                                                                                                                                                              document.getElementById('renderExcel').addEventListener('click', async ()=>{
+
+                                                                                                                                                                                                                                                                    const fx = excelInput.files && excelInput.files[0];
+
+                                                                                                                                                                                                                                                                          const fb = bg2.files && bg2.files[0];
+
+                                                                                                                                                                                                                                                                                if(!fx){ alert('Vui lòng chọn file Excel 2 cột.'); return; }
+
+                                                                                                                                                                                                                                                                                      if(!fb){ alert('Vui lòng chọn ảnh nền.'); return; }
+
+                                                                                                                                                                                                                                                                                            const [rows, img] = await Promise.all([readExcel(fx), loadImageFromFile(fb)]);
+
+                                                                                                                                                                                                                                                                                                  const data = normalizeExcelRows(rows).slice(0, 20); // tối đa 20 mục cho đẹp
+
+                                                                                                                                                                                                                                                                                                        if(data.length===0){ alert('Không đọc được dữ liệu từ Excel.'); return; }
+
+                                                                                                                                                                                                                                                                                                              const ctx = cvExcel.getContext('2d');
+
+                                                                                                                                                                                                                                                                                                                    ctx.clearRect(0,0,W,H);
+
+                                                                                                                                                                                                                                                                                                                          drawImageCover(ctx, img, W, H);
+
+                                                                                                                                                                                                                                                                                                                                const overlay = ctx.createLinearGradient(0, 0, 0, H);
+
+                                                                                                                                                                                                                                                                                                                                      overlay.addColorStop(0, 'rgba(0,0,0,0.35)');
+
+                                                                                                                                                                                                                                                                                                                                            overlay.addColorStop(0.5, 'rgba(0,0,0,0.15)');
+
+                                                                                                                                                                                                                                                                                                                                                  overlay.addColorStop(1, 'rgba(0,0,0,0.45)');
+
+                                                                                                                                                                                                                                                                                                                                                        ctx.fillStyle = overlay; ctx.fillRect(0,0,W,H);
+
+                                                                                                                                                                                                                                                                                                                                                              drawHeaderChip(ctx, 'VOCAB BOARD');
+
+                                                                                                                                                                                                                                                                                                                                                                    // Board area
+
+                                                                                                                                                                                                                                                                                                                                                                          const bx = 60, by = 180, bw = W - 120, bh = H - 260;
+
+                                                                                                                                                                                                                                                                                                                                                                                // Grid: auto 2–3 cột tùy số lượng
+
+                                                                                                                                                                                                                                                                                                                                                                                      const cols = (data.length >= 13) ? 3 : 2;
+
+                                                                                                                                                                                                                                                                                                                                                                                            const gapX = 24, gapY = 18;
+
+                                                                                                                                                                                                                                                                                                                                                                                                  const cellW = (bw - gapX*(cols-1)) / cols;
+
+                                                                                                                                                                                                                                                                                                                                                                                                        const rowsCount = Math.ceil(data.length / cols);
+
+                                                                                                                                                                                                                                                                                                                                                                                                              const cellH = (bh - gapY*(rowsCount-1)) / rowsCount;
+
+                                                                                                                                                                                                                                                                                                                                                                                                                    let idx=0;
+
+                                                                                                                                                                                                                                                                                                                                                                                                                          for(let r=0;r<rowsCount;r++){
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                  for(let c=0;c<cols;c++){
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                            if(idx >= data.length) break;
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      const cx = bx + c*(cellW + gapX);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                const cy = by + r*(cellH + gapY);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                          applyReadableOverlay(ctx, cx, cy, cellW, cellH, 0);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    drawParagraph(ctx, data[idx].word || '-', cx+18, cy+14, cellW-36, cellH*0.46, {weight:'800', max:42, min:20, color:'#f7fbff', align:'center', valign:'top'});
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              drawParagraph(ctx, data[idx].meaning || '-', cx+18, cy+cellH*0.46, cellW-36, cellH*0.5, {weight:'600', max:30, min:18, color:'#dbe9ff', align:'center', valign:'top'});
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        idx++;
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            setDownloadLink(dlExcel, cvExcel, 'vocab-board.png');
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                });
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    // Prebind download links initially (blank)
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        [cvLeft, cvMid, cvRight, cvExcel].forEach((cv, i)=>{
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              const a = [dlLeft, dlMid, dlRight, dlExcel][i];
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    a.addEventListener('click', (e)=>{
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if(!a.href){ e.preventDefault(); alert('Hãy tạo ảnh trước khi tải.'); }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  });
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      });
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </script>
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </body>
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </html>
