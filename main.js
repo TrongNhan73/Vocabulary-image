@@ -650,22 +650,23 @@ document
 
 // ---------- TAB 2 logic (Excel -> one image) ----------
 
-const excelInput = document.getElementById("excel");
-
+const vocabList2 = document.getElementById("vocabList2"); // NEW
 const bg2 = document.getElementById("bg2");
-
 const cvExcel = document.getElementById("cvExcel");
-
 const dlExcel = document.getElementById("dlExcel");
 
 document.getElementById("clearExcel").addEventListener("click", () => {
-  excelInput.value = "";
+  vocabList2.value = "";
   bg2.value = "";
-
   const ctx = cvExcel.getContext("2d");
   ctx.clearRect(0, 0, W, H);
-
   dlExcel.removeAttribute("href");
+
+  // Ẩn danh sách audio (nếu đang hiện)
+  if (typeof audioPanel !== "undefined") {
+    audioList.innerHTML = "";
+    audioPanel.style.display = "none";
+  }
 });
 
 function readExcel(file) {
@@ -738,30 +739,31 @@ function normalizeExcelRows(rows) {
 }
 
 document.getElementById("renderExcel").addEventListener("click", async () => {
-  const fx = excelInput.files && excelInput.files[0];
   const fb = bg2.files && bg2.files[0];
-  if (!fx) {
-    alert("Vui lòng chọn file Excel 2 cột.");
-    return;
-  }
   if (!fb) {
     alert("Vui lòng chọn ảnh nền.");
     return;
   }
 
-  const [rows, img] = await Promise.all([readExcel(fx), loadImageFromFile(fb)]);
-  let data = normalizeExcelRows(rows).slice(0, 20);
+  // Lấy dữ liệu từ textarea (tối đa 20 mục cho đẹp)
+  let data = parseVocabTextarea(vocabList2.value).slice(0, 20);
   if (data.length === 0) {
-    alert("Không đọc được dữ liệu từ Excel.");
+    alert('Hãy nhập ít nhất 1 dòng theo định dạng: "từ — nghĩa".');
     return;
   }
 
-  // ===>> Lấy phiên âm trước khi vẽ
-  data = await enrichPairsWithDictionary(data);
+  // Lấy IPA + audio từ dictionaryapi.dev (dựa trên helper bạn đã thêm)
+  // Nếu bạn dùng bản helper mới: enrichPairsWithDictionary
+  if (typeof enrichPairsWithDictionary === "function") {
+    data = await enrichPairsWithDictionary(data);
+  }
+
+  const img = await loadImageFromFile(fb);
 
   const ctx = cvExcel.getContext("2d");
   ctx.clearRect(0, 0, W, H);
   drawImageCover(ctx, img, W, H);
+
   const overlay = ctx.createLinearGradient(0, 0, 0, H);
   overlay.addColorStop(0, "rgba(0,0,0,0.35)");
   overlay.addColorStop(0.5, "rgba(0,0,0,0.15)");
@@ -771,6 +773,7 @@ document.getElementById("renderExcel").addEventListener("click", async () => {
 
   drawHeaderChip(ctx, "VOCAB BOARD");
 
+  // Board layout
   const bx = 60,
     by = 180,
     bw = W - 120,
@@ -795,6 +798,7 @@ document.getElementById("renderExcel").addEventListener("click", async () => {
         hIpa = cellH * 0.16,
         hMean = cellH * 0.42;
 
+      // Căn giữa từ / IPA / nghĩa
       drawParagraph(
         ctx,
         item.word || "-",
@@ -850,7 +854,10 @@ document.getElementById("renderExcel").addEventListener("click", async () => {
 
   setDownloadLink(dlExcel, cvExcel, "vocab-board.png");
 
-  renderAudioUI(data);
+  // Hiển thị danh sách audio (nếu bạn đã thêm audioPanel ở trước đó)
+  if (typeof renderAudioUI === "function") {
+    renderAudioUI(data);
+  }
 });
 
 // Prebind download links initially (blank)

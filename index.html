@@ -163,31 +163,25 @@ dawn — bình minh"
       <section id="tab2" class="tab card" style="display: none">
         <div class="grid g2">
           <div>
-            <div class="card">
-              <label
-                >File Excel (.xlsx) với 2 cột: <b>Nghĩa</b>,
-                <b>Từ vựng</b> (không có header cũng được)</label
-              >
+  <div class="card">
+    <label>Danh sách từ vựng (mỗi dòng: <b>từ — nghĩa</b>)</label>
+    <textarea id="vocabList2" placeholder="Ví dụ:
+cozy — ấm cúng
+lantern — đèn lồng
+melancholy — u hoài
+dawn — bình minh"></textarea>
+    <div class="hint small">Nhập 1 dòng cho mỗi mục • Tự lấy IPA + audio từ dictionaryapi.dev • Tối đa 20 mục để bố cục đẹp</div>
+  </div>
+  <div class="card">
+    <label>Ảnh nền</label>
+    <input type="file" id="bg2" accept="image/*">
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="renderExcel">Tạo ảnh từ danh sách</button>
+    <button class="btn secondary" id="clearExcel">Xoá đầu vào</button>
+  </div>
+</div>
 
-              <input type="file" id="excel" accept=".xlsx,.xls" />
-
-              <div class="hint small">
-                Ví dụ hàng: <i>ấm cúng</i> | <i>cozy</i>
-              </div>
-            </div>
-
-            <div class="card">
-              <label>Ảnh nền</label>
-
-              <input type="file" id="bg2" accept="image/*" />
-            </div>
-
-            <div class="row" style="margin-top: 8px">
-              <button class="btn" id="renderExcel">Tạo ảnh từ Excel</button>
-
-              <button class="btn secondary" id="clearExcel">Xoá đầu vào</button>
-            </div>
-          </div>
 
           <div>
             <div class="card">
